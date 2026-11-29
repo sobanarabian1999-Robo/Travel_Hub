@@ -1,0 +1,44 @@
+{
+  "contact": "0557810759",
+  "currency_api": "https://open.er-api.com/v6/latest/",
+  "weather_api": "https://api.open-meteo.com/v1/forecast",
+  "geocode_api": "https://geocoding-api.open-meteo.com/v1/search",
+  "wiki_api": "https://en.wikipedia.org/api/rest_v1/page/summary/",
+  "hotels": [
+    "Grand Plaza Hotel",
+    "Ocean View Resort",
+    "Royal Inn",
+    "City Lights Hotel",
+    "Desert Rose Suites",
+    "Pearl Continental",
+    "Sunset Boulevard Hotel"
+  ],
+  "airlines": [
+    "Emirates",
+    "Qatar Airways",
+    "PIA",
+    "FlyDubai",
+    "Etihad",
+    "Turkish Airlines",
+    "Saudia"
+  ],
+  "hotel_price_range": { "min": 120, "max": 450 },
+  "ticket_price_range": { "min": 250, "max": 900 },
+  "activities": [
+    "City tour aur sightseeing",
+    "Beach visit aur water sports",
+    "Local market shopping",
+    "Historical places visit",
+    "Desert safari",
+    "Food tour aur local cuisine",
+    "Museum aur art gallery",
+    "Sunset cruise"
+  ],
+  "tips": [
+    "Early morning start karein",
+    "Hydration rakhein",
+    "Local transport use karein",
+    "Local currency exchange karein",
+    "Travel insurance lein"
+  ]
+}
