@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S*A Travel Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      S*A Travel Planner
+      <small>Powered by S*A</small>
+    </div>
+    <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-panel="hotel">🏨 Hotel</button>
+    <button class="tab" data-panel="ticket">✈️ Ticket</button>
+    <button class="tab" data-panel="ai">🤖 AI Planner</button>
+    <button class="tab" data-panel="currency">💱 Currency</button>
+    <button class="tab" data-panel="weather">🌤️ Weather</button>
+    <button class="tab" data-panel="explore">🌍 Explore</button>
+  </div>
+
+  <!-- HOTEL -->
+  <div class="panel active" id="panel-hotel">
+    <div class="card">
+      <h2>🏨 Hotel Booking</h2>
+      <div class="row">
+        <div class="field"><label>Destination / City</label><input id="hotelDest" placeholder="e.g. Dubai" value="Dubai"></div>
+        <div class="field"><label>Check-in</label><input type="date" id="hotelCheckin"></div>
+        <div class="field"><label>Check-out</label><input type="date" id="hotelCheckout"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Adults</label><input type="number" id="hotelAdults" value="2" min="1"></div>
+        <div class="field"><label>Children</label><input type="number" id="hotelChildren" value="0" min="0"></div>
+        <div class="field"><label>Infants</label><input type="number" id="hotelInfants" value="0" min="0"></div>
+      </div>
+      <button class="btn" onclick="searchHotels()">Search & Book Hotel</button>
+      <div id="hotelResult"></div>
+    </div>
+  </div>
+
+  <!-- TICKET -->
+  <div class="panel" id="panel-ticket">
+    <div class="card">
+      <h2>✈️ Flight Ticket Booking</h2>
+      <div class="row">
+        <div class="field"><label>From</label><input id="ticketFrom" placeholder="e.g. Karachi" value="Karachi"></div>
+        <div class="field"><label>To</label><input id="ticketTo" placeholder="e.g. Dubai" value="Dubai"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Departure Date</label><input type="date" id="ticketDate"></div>
+        <div class="field"><label>Return Date (optional)</label><input type="date" id="ticketReturn"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Adults</label><input type="number" id="ticketAdults" value="1" min="1"></div>
+        <div class="field"><label>Children</label><input type="number" id="ticketChildren" value="0" min="0"></div>
+        <div class="field"><label>Infants</label><input type="number" id="ticketInfants" value="0" min="0"></div>
+      </div>
+      <button class="btn" onclick="searchTickets()">Search & Book Flight</button>
+      <div id="ticketResult"></div>
+    </div>
+  </div>
+
+  <!-- AI -->
+  <div class="panel" id="panel-ai">
+    <div class="card">
+      <h2>🤖 AI Trip Planner</h2>
+      <div class="chat-box" id="chatBox">
+        <div class="msg ai">Assalam o Alaikum! Main aapka AI travel planner hoon. Batao kahan jana hai, kitne din, kitne log — main trip plan bana dunga.</div>
+      </div>
+      <div class="chat-input-row">
+        <input id="chatInput" placeholder="e.g. Dubai 5 din, 2 adults, beach + shopping..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn btn-sm" onclick="sendChat()">Send</button>
+      </div>
+      <div class="note">🤖 Demo AI — offline plan banata hai.</div>
+    </div>
+  </div>
+
+  <!-- CURRENCY -->
+  <div class="panel" id="panel-currency">
+    <div class="card">
+      <h2>💱 Currency Converter</h2>
+      <div class="row">
+        <div class="field"><label>Amount</label><input type="number" id="currAmount" value="100"></div>
+        <div class="field"><label>From</label><input id="currFrom" value="USD"></div>
+        <div class="field"><label>To</label><input id="currTo" value="PKR"></div>
+      </div>
+      <button class="btn" onclick="convertCurrency()">Convert</button>
+      <div class="result-box" id="currResult">Live rate yahan dikhega...</div>
+      <div class="note">✅ Open Exchange Rate API (free, no key).</div>
+    </div>
+  </div>
+
+  <!-- WEATHER -->
+  <div class="panel" id="panel-weather">
+    <div class="card">
+      <h2>🌤️ Weather Check</h2>
+      <div class="row">
+        <div class="field"><label>City</label><input id="weatherCity" placeholder="e.g. Dubai" value="Dubai"></div>
+      </div>
+      <button class="btn" onclick="getWeather()">Check Weather</button>
+      <div class="result-box" id="weatherResult">Weather yahan dikhegi...</div>
+      <div class="note">✅ Open-Meteo API — free, no key.</div>
+    </div>
+  </div>
+
+  <!-- EXPLORE -->
+  <div class="panel" id="panel-explore">
+    <div class="card">
+      <h2>🌍 Explore Destinations</h2>
+      <div class="row">
+        <div class="field"><label>Destination</label><input id="exploreCity" placeholder="e.g. Istanbul" value="Istanbul"></div>
+      </div>
+      <button class="btn" onclick="exploreDestination()">Explore</button>
+      <div class="result-box" id="exploreResult">Info yahan dikhegi...</div>
+      <div class="note">✅ Wikipedia API — free.</div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
