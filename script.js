@@ -14,7 +14,7 @@ async function loadData() {
 
 /* ===== INIT ===== */
 function initApp() {
-  // Theme
+  // Theme Toggle
   const themeToggle = document.getElementById('themeToggle');
   themeToggle.addEventListener('click', () => {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -22,7 +22,7 @@ function initApp() {
     themeToggle.textContent = isDark ? '🌙 Dark Mode' : '☀️ Light Mode';
   });
 
-  // Tabs
+  // Tabs Navigation
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -32,7 +32,7 @@ function initApp() {
     });
   });
 
-  // Default dates
+  // Set Default Dates (Tomorrow & +4 Days)
   const today = new Date();
   const d1 = new Date(today); d1.setDate(d1.getDate() + 1);
   const d2 = new Date(today); d2.setDate(d2.getDate() + 4);
@@ -74,7 +74,7 @@ function contactBlock() {
     </div>`;
 }
 
-/* ===== HOTEL ===== */
+/* ===== HOTEL BOOKING ===== */
 function searchHotels() {
   const dest = document.getElementById('hotelDest').value.trim() || 'Dubai';
   const ci = document.getElementById('hotelCheckin').value;
@@ -83,7 +83,7 @@ function searchHotels() {
   const children = parseInt(document.getElementById('hotelChildren').value) || 0;
   const infants = parseInt(document.getElementById('hotelInfants').value) || 0;
 
-  if (!ci || !co) { alert('Check-in aur check-out dates daalein'); return; }
+  if (!ci || !co) { alert('Please enter check-in and check-out dates'); return; }
 
   const nights = nightsBetween(ci, co);
   const hotel = pick(APP_DATA.hotels);
@@ -110,7 +110,7 @@ function searchHotels() {
   if (svg) renderBarcode(svg.id);
 }
 
-/* ===== TICKET ===== */
+/* ===== TICKET BOOKING ===== */
 function searchTickets() {
   const from = document.getElementById('ticketFrom').value.trim() || 'Karachi';
   const to = document.getElementById('ticketTo').value.trim() || 'Dubai';
@@ -119,7 +119,7 @@ function searchTickets() {
   const children = parseInt(document.getElementById('ticketChildren').value) || 0;
   const infants = parseInt(document.getElementById('ticketInfants').value) || 0;
 
-  if (!date) { alert('Departure date daalein'); return; }
+  if (!date) { alert('Please enter departure date'); return; }
 
   const airline = pick(APP_DATA.airlines);
   const price = randomPrice(APP_DATA.ticket_price_range.min, APP_DATA.ticket_price_range.max);
@@ -144,15 +144,28 @@ function searchTickets() {
   if (svg) renderBarcode(svg.id);
 }
 
-/* ===== AI CHAT ===== */
+/* ===== AI CHAT (Multi-Language Support) ===== */
 function sendChat() {
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
   if (!text) return;
   addMsg(text, 'user');
   input.value = '';
-  setTimeout(() => addMsg(generatePlan(text), 'ai'), 700);
+  
+  // Typing indicator
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'msg ai';
+  typingDiv.id = 'typingIndicator';
+  typingDiv.textContent = 'Typing...';
+  document.getElementById('chatBox').appendChild(typingDiv);
+  document.getElementById('chatBox').scrollTop = document.getElementById('chatBox').scrollHeight;
+
+  setTimeout(() => {
+    document.getElementById('typingIndicator').remove();
+    addMsg(generatePlan(text), 'ai');
+  }, 800);
 }
+
 function addMsg(text, who) {
   const box = document.getElementById('chatBox');
   const div = document.createElement('div');
@@ -161,27 +174,62 @@ function addMsg(text, who) {
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
+
 function generatePlan(q) {
-  const daysMatch = q.match(/(\d+)\s*(din|days?)/i);
+  // Detect language
+  const isUrduScript = /[\u0600-\u06FF]/.test(q); // Checks for Arabic/Urdu characters
+  const isRomanUrdu = /(din|raat|kahan|jana|hai|ka|ki|ke|mein|aur|kitne|log|adult|bachay|kya)/i.test(q);
+  
+  const daysMatch = q.match(/(\d+)\s*(din|days?|raat|nights?)/i);
   const days = daysMatch ? parseInt(daysMatch[1]) : 3;
+  
   const destMatch = q.match(/(dubai|istanbul|paris|london|makkah|madinah|bangkok|karachi|lahore|delhi|tokyo|new york)/i);
   const dest = destMatch ? destMatch[1] : 'your destination';
-  let plan = `📋 ${days}-Day Trip Plan for ${dest}:\n\n`;
-  for (let i = 1; i <= days; i++) {
-    plan += `Day ${i}: ${APP_DATA.activities[(i - 1) % APP_DATA.activities.length]}\n`;
+  
+  const activities = APP_DATA.activities;
+
+  // 1. PURE URDU SCRIPT
+  if (isUrduScript) {
+    let plan = `📋 ${dest} کے لیے ${days} دن کا ٹرپ پلان:\n\n`;
+    for (let i = 1; i <= days; i++) {
+      plan += `دن ${i}: ${activities[(i - 1) % activities.length]}\n`;
+    }
+    plan += `\n💡 مشورہ: صبح سویرے نکلیں اور پانی پیتے رہیں۔`;
+    plan += `\n📞 بکنگ کے لیے رابطہ کریں: ${APP_DATA.contact}`;
+    return plan;
   }
-  plan += `\n💡 Tip: ${pick(APP_DATA.tips)}`;
-  plan += `\n📞 Booking ke liye contact: ${APP_DATA.contact}`;
-  return plan;
+  
+  // 2. ROMAN URDU
+  else if (isRomanUrdu) {
+    let plan = `📋 ${dest} ke liye ${days} din ka trip plan:\n\n`;
+    for (let i = 1; i <= days; i++) {
+      plan += `Din ${i}: ${activities[(i - 1) % activities.length]}\n`;
+    }
+    plan += `\n💡 Tip: Subah jaldi uthein aur hydration rakhein.`;
+    plan += `\n📞 Booking ke liye contact karein: ${APP_DATA.contact}`;
+    return plan;
+  }
+  
+  // 3. DEFAULT ENGLISH
+  else {
+    let plan = `📋 ${days}-Day Trip Plan for ${dest}:\n\n`;
+    for (let i = 1; i <= days; i++) {
+      plan += `Day ${i}: ${activities[(i - 1) % activities.length]}\n`;
+    }
+    plan += `\n💡 Tip: Start early morning and stay hydrated.`;
+    plan += `\n📞 Contact for booking: ${APP_DATA.contact}`;
+    return plan;
+  }
 }
 
-/* ===== CURRENCY ===== */
+/* ===== CURRENCY CONVERTER ===== */
 async function convertCurrency() {
   const amt = parseFloat(document.getElementById('currAmount').value) || 1;
   const from = document.getElementById('currFrom').value.toUpperCase();
   const to = document.getElementById('currTo').value.toUpperCase();
   const box = document.getElementById('currResult');
   box.innerHTML = '⏳ Loading live rate...';
+  
   try {
     const res = await fetch(APP_DATA.currency_api + from);
     const data = await res.json();
@@ -190,7 +238,7 @@ async function convertCurrency() {
     const converted = (amt * rate).toFixed(2);
     box.innerHTML = `💱 <b>${amt} ${from}</b> = <span class="price">${converted} ${to}</span>\n\n1 ${from} = ${rate} ${to}\n📅 Updated: ${data.time_last_update_utc}`;
   } catch (e) {
-    box.innerHTML = '❌ Rate fetch nahi hua. Internet check karein.';
+    box.innerHTML = '❌ Rate fetch failed. Please check your internet.';
   }
 }
 
@@ -199,32 +247,48 @@ async function getWeather() {
   const city = document.getElementById('weatherCity').value.trim();
   const box = document.getElementById('weatherResult');
   box.innerHTML = '⏳ Loading...';
+  
   try {
     const geo = await fetch(`${APP_DATA.geocode_api}?name=${encodeURIComponent(city)}&count=1`);
     const gd = await geo.json();
     if (!gd.results || !gd.results.length) throw new Error('City not found');
+    
     const { latitude, longitude, name, country } = gd.results[0];
     const w = await fetch(`${APP_DATA.weather_api}?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto`);
     const wd = await w.json();
     const cur = wd.current;
-    box.innerHTML = `🌤️ <b>${name}, ${country}</b>\n\nTemperature: <span class="price">${cur.temperature_2m}°C</span>\nWind: ${cur.wind_speed_10m} km/h\nWeather code: ${cur.weather_code}\n\nAaj max: ${wd.daily.temperature_2m_max[0]}°C, min: ${wd.daily.temperature_2m_min[0]}°C`;
+    
+    box.innerHTML = `🌤️ <b>${name}, ${country}</b>\n\nTemperature: <span class="price">${cur.temperature_2m}°C</span>\nWind: ${cur.wind_speed_10m} km/h\nWeather code: ${cur.weather_code}\n\nToday Max: ${wd.daily.temperature_2m_max[0]}°C, Min: ${wd.daily.temperature_2m_min[0]}°C`;
   } catch (e) {
-    box.innerHTML = '❌ Weather data nahi mila. City name check karein.';
+    box.innerHTML = '❌ Weather data not found. Please check the city name.';
   }
 }
 
-/* ===== EXPLORE ===== */
+/* ===== EXPLORE DESTINATIONS (Dynamic Language) ===== */
 async function exploreDestination() {
   const city = document.getElementById('exploreCity').value.trim();
   const box = document.getElementById('exploreResult');
   box.innerHTML = '⏳ Loading...';
+  
   try {
-    const res = await fetch(APP_DATA.wiki_api + encodeURIComponent(city));
-    const data = await res.json();
+    // Auto-detect user browser language (e.g. 'en', 'ur', 'ar', 'hi')
+    const userLang = navigator.language.split('-')[0]; 
+    
+    // First try in user's language
+    let res = await fetch(`https://${userLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(city)}`);
+    let data = await res.json();
+    
+    // Fallback to English if not found or disambiguation
+    if (data.type === 'disambiguation' || !data.extract) {
+      res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(city)}`);
+      data = await res.json();
+    }
+    
     if (data.type === 'disambiguation' || !data.extract) throw new Error('Not found');
+    
     box.innerHTML = `🌍 <b>${data.title}</b>\n\n${data.extract}\n\n🔗 ${data.content_urls?.desktop?.page || ''}`;
   } catch (e) {
-    box.innerHTML = '❌ Destination info nahi mili. Naam check karein.';
+    box.innerHTML = '❌ Destination info not found. Please check the spelling.';
   }
 }
 
