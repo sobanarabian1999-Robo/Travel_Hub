@@ -175,40 +175,6 @@ function addMsg(text, who) {
   box.scrollTop = box.scrollHeight;
 }
 
-function generatePlan(q) {
-  // Detect language
-  const isUrduScript = /[\u0600-\u06FF]/.test(q); // Checks for Arabic/Urdu characters
-  const isRomanUrdu = /(din|raat|kahan|jana|hai|ka|ki|ke|mein|aur|kitne|log|adult|bachay|kya)/i.test(q);
-  
-  const daysMatch = q.match(/(\d+)\s*(din|days?|raat|nights?)/i);
-  const days = daysMatch ? parseInt(daysMatch[1]) : 3;
-  
-  const destMatch = q.match(/(dubai|istanbul|paris|london|makkah|madinah|bangkok|karachi|lahore|delhi|tokyo|new york)/i);
-  const dest = destMatch ? destMatch[1] : 'your destination';
-  
-  const activities = APP_DATA.activities;
-
-  // 1. PURE URDU SCRIPT
-  if (isUrduScript) {
-    let plan = `📋 ${dest} کے لیے ${days} دن کا ٹرپ پلان:\n\n`;
-    for (let i = 1; i <= days; i++) {
-      plan += `دن ${i}: ${activities[(i - 1) % activities.length]}\n`;
-    }
-    plan += `\n💡 مشورہ: صبح سویرے نکلیں اور پانی پیتے رہیں۔`;
-    plan += `\n📞 بکنگ کے لیے رابطہ کریں: ${APP_DATA.contact}`;
-    return plan;
-  }
-  
-  // 2. ROMAN URDU
-  else if (isRomanUrdu) {
-    let plan = `📋 ${dest} ke liye ${days} din ka trip plan:\n\n`;
-    for (let i = 1; i <= days; i++) {
-      plan += `Din ${i}: ${activities[(i - 1) % activities.length]}\n`;
-    }
-    plan += `\n💡 Tip: Subah jaldi uthein aur hydration rakhein.`;
-    plan += `\n📞 Booking ke liye contact karein: ${APP_DATA.contact}`;
-    return plan;
-  }
   
   // 3. DEFAULT ENGLISH
   else {
@@ -220,6 +186,20 @@ function generatePlan(q) {
     plan += `\n📞 Contact for booking: ${APP_DATA.contact}`;
     return plan;
   }
+function generatePlan(q) {
+  const daysMatch = q.match(/(\d+)\s*(din|days?)/i);
+  const days = daysMatch ? parseInt(daysMatch[1]) : 3;
+  const destMatch = q.match(/(dubai|istanbul|paris|london|makkah|madinah|bangkok|karachi|lahore|delhi|tokyo|new york)/i);
+  const dest = destMatch ? destMatch[1] : 'your destination';
+  
+  // Pure English Response
+  let plan = `📋 ${days}-Day Trip Plan for ${dest}:\n\n`;
+  for (let i = 1; i <= days; i++) {
+    plan += `Day ${i}: ${APP_DATA.activities[(i - 1) % APP_DATA.activities.length]}\n`;
+  }
+  plan += `\n💡 Tip: ${APP_DATA.tips[0]}`; // English tip
+  plan += `\n📞 Contact for booking: ${APP_DATA.contact}`;
+  return plan;
 }
 
 /* ===== CURRENCY CONVERTER ===== */
